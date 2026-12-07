@@ -91,9 +91,9 @@ post-install steps are read: install it, then run
 
 ## Install
 
-```sh
-ln -sf "$PWD/unfit.py" ~/.local/bin/unfit
-```
+Run `curl -fsSL https://raw.githubusercontent.com/tock-dev/unfit/refs/heads/main/unfit.py | sh` in your terminal.
+
+Alternatively, if you don't have cURL installed, run `wget -qO- https://raw.githubusercontent.com/tock-dev/unfit/refs/heads/main/unfit.py | sh`.
 
 ## Usage
 

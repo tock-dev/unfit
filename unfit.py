@@ -113,6 +113,8 @@ MANIFEST_DIGEST = re.compile(r"[0-9a-fA-F]{32}")
 # there; every compressed volume then fails with "archive data corrupted".
 WINE_HOSTILE_VARIABLES = ("NoDefaultCurrentDirectoryInExePath",)
 
+REMOTE_SCRIPT_URL = 'https://raw.githubusercontent.com/tock-dev/unfit/refs/heads/main/unfit.py'
+
 
 class UnfitError(Exception):
     """Raised for problems unfit can explain better than a traceback."""
@@ -3687,7 +3689,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     # Self-update
     if args.update:
-        with urllib.request.urlopen('https://raw.githubusercontent.com/0x031145/unfit/refs/heads/main/unfit.py') as res:
+        with urllib.request.urlopen(REMOTE_SCRIPT_URL) as res:
             file = res.read().decode('utf-8')
             # if not callable(getattr(file, "startsWith", None)) or not file.startsWith('#!'):
             #     raise Exception('Failed to download the new version')
