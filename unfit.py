@@ -313,6 +313,18 @@ def derive_dest_name(pack_dir: Path) -> str:
     return name or pack_dir.name
 
 
+def default_destination(pack_dir: Path) -> Path:
+    # In the current directory
+    cwd = Path.cwd()
+    if pack_dir.expanduser().resolve() == cwd:
+        return pack_dir.parent
+    else:
+        return cwd
+
+    # Old "~/Games/" variant
+    # return Path.home() / "Games" / derive_dest_name(pack_dir.expanduser().resolve())
+
+
 def parse_unpacked_bytes(listing: str) -> int:
     """Sum the unpacked sizes reported by ``fitgirl-extractor --list``.
 
@@ -3704,8 +3716,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 0
 
     dest = (
-        (args.dest or (Path.home() / "Games" /
-         derive_dest_name(args.pack_dir.expanduser().resolve())))
+        (args.dest or default_destination(args.pack_dir))
         .expanduser()
         .resolve()
     )
