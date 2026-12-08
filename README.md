@@ -91,9 +91,9 @@ post-install steps are read: install it, then run
 
 ## Install
 
-Run `curl -fsSL https://raw.githubusercontent.com/tock-dev/unfit/refs/heads/main/unfit.py | sh` in your terminal.
+Run `curl -fsSL https://raw.githubusercontent.com/tock-dev/unfit/refs/heads/main/install.sh | sh` in your terminal.
 
-Alternatively, if you don't have cURL installed, run `wget -qO- https://raw.githubusercontent.com/tock-dev/unfit/refs/heads/main/unfit.py | sh`.
+Alternatively, if you don't have cURL installed, run `wget -qO- https://raw.githubusercontent.com/tock-dev/unfit/refs/heads/main/install.sh | sh`.
 
 ## Usage
 
