@@ -49,6 +49,7 @@ EXTRACTOR_URL = (
 )
 
 LOGGER = logging.getLogger("unfit")
+CWD = Path.cwd()
 
 
 def user_dir(variable: str, linux_default: str, macos_default: str) -> Path:
@@ -309,17 +310,25 @@ def derive_dest_name(pack_dir: Path) -> str:
     Returns:
         The folder name without its tag, or the plain name if nothing is left.
     """
+    pack_dir = pack_dir.expanduser().resolve()
+
     name = MANIFEST_TAG.sub("", pack_dir.name).strip(" -_")
+    if pack_dir == CWD or pack_dir.parent == CWD:
+        name += ' unpack'
+
     return name or pack_dir.name
 
 
 def default_destination(pack_dir: Path) -> Path:
     # In the current directory
-    cwd = Path.cwd()
-    if pack_dir.expanduser().resolve() == cwd:
-        return pack_dir.parent
-    else:
-        return cwd
+    pack_dir = pack_dir.expanduser().resolve()
+
+    path = CWD
+    if pack_dir == CWD:
+        path = pack_dir.parent
+
+    path /= derive_dest_name(pack_dir)
+    return path
 
     # Old "~/Games/" variant
     # return Path.home() / "Games" / derive_dest_name(pack_dir.expanduser().resolve())
