@@ -158,6 +158,7 @@ class RunOptions:
     allow_partial: bool = False
     verbose: bool = False
     echo: bool = True
+    yolo: bool = False
 
 
 class BadFile(NamedTuple):
@@ -393,7 +394,7 @@ def find_pack_files(pack_dir: Path, options: RunOptions) -> PackFiles:
 
     fitgirl = options.fitgirl or (not options.dodi and not options.generic)
     dodi = options.dodi or (not options.fitgirl and not options.generic)
-    generic = options.generic
+    generic = options.generic or (not options.fitgirl and not options.dodi)
     if fitgirl:
         bins = tuple(
             sorted(path for path in pack_dir.glob(
@@ -415,15 +416,17 @@ def find_pack_files(pack_dir: Path, options: RunOptions) -> PackFiles:
         if dodi:
             return PackFiles(pack_dir, setup, dodi, None)
     if generic:
-        generic = tuple(
-            sorted(
-                path
-                for path in pack_dir.iterdir()
-                if path.suffix.lower() == EXTRACTOR_VOLUME_SUFFIX and path.is_file()
+        print('\033[1m\033[33mWARNING\033[0m: generic pack unpacking might fail because of any tiny incompartibility. Use at your own risk.')
+        if options.yolo or not input('Are you sure you want to continue? [Y/n] ').lower().strip().startswith('n'):
+            generic = tuple(
+                sorted(
+                    path
+                    for path in pack_dir.iterdir()
+                    if path.suffix.lower() == EXTRACTOR_VOLUME_SUFFIX and path.is_file()
+                )
             )
-        )
-        if generic:
-            return PackFiles(pack_dir, setup, generic, None)
+            if generic:
+                return PackFiles(pack_dir, setup, generic, None)
     if options.fitgirl:
         raise UnfitError(f"no {FITGIRL_VOLUME_GLOB} volumes in {pack_dir}")
     elif options.dodi:
@@ -432,7 +435,7 @@ def find_pack_files(pack_dir: Path, options: RunOptions) -> PackFiles:
         raise UnfitError(
             f"no generic *{EXTRACTOR_VOLUME_SUFFIX} volumes in {pack_dir}")
     raise UnfitError(
-        f"no {FITGIRL_VOLUME_GLOB}, or *{DODI_VOLUME_SUFFIX} volumes in {pack_dir}")
+        f"no {FITGIRL_VOLUME_GLOB}, *{DODI_VOLUME_SUFFIX}, or generic *{EXTRACTOR_VOLUME_SUFFIX} volumes in {pack_dir}")
 
 
 def extractor_dir(pack: PackFiles) -> Path:
@@ -3670,6 +3673,9 @@ def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
         "-q", "--quiet", action="store_true", help="hide extractor output"
     )
     parser.add_argument(
+        "-y", "--yolo", action="store_true", help="automatically answer yes to all prompts"
+    )
+    parser.add_argument(
         "--dry-run", action="store_true", help="print commands, do nothing"
     )
     parser.add_argument(
@@ -3742,6 +3748,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         skip_post_install=args.no_post_install,
         verbose=args.verbose,
         echo=not args.quiet,
+        yolo=args.yolo
     )
 
     try:
@@ -3773,9 +3780,6 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.dry_run:
             print_dry_run(pack, tools, dest, allow_partial=args.allow_partial)
             return 0
-
-        if args.generic:
-            print('\033[1m\033[33mWARNING\033[0m: generic pack unpacking might fail because of any tiny incompartibility. Use at your own risk.')
 
         check_destination(pack.pack_dir, dest, overwrite=args.overwrite)
 
